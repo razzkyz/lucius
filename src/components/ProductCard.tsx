@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingCart, Heart } from 'lucide-react';
+import { ShoppingCart, Heart, Package } from 'lucide-react';
 import { useCartStore } from '../store/cartStore';
 import type { Product } from '../types';
+import React from 'react';
+import { getCacheBustedImageUrl } from '../utils/imageUtils';
 
 interface ProductCardProps {
   product: Product;
@@ -10,6 +12,14 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const addItem = useCartStore((state) => state.addItem);
+  const [imageError, setImageError] = React.useState(false);
+  const [imageLoaded, setImageLoaded] = React.useState(false);
+  
+  // Memoize image URL to prevent re-renders
+  const imageUrl = React.useMemo(() => 
+    product.images[0] ? getCacheBustedImageUrl(product.images[0]) : '',
+    [product.images[0]]
+  );
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -27,12 +37,37 @@ export default function ProductCard({ product }: ProductCardProps) {
       >
         {/* Image Container */}
         <div className="relative overflow-hidden bg-secondary aspect-[3/4] mb-4">
-          <motion.img
-            src={product.images[0]}
-            alt={product.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-            whileHover={{ scale: 1.05 }}
-          />
+          {!imageError && imageUrl ? (
+            <>
+              {!imageLoaded && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
+                  <div className="w-8 h-8 border-2 border-gray-300 border-t-black rounded-full animate-spin" />
+                </div>
+              )}
+              <motion.img
+                src={imageUrl}
+                alt={product.title}
+                className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${
+                  imageLoaded ? 'opacity-100' : 'opacity-0'
+                }`}
+                whileHover={{ scale: 1.05 }}
+                onLoad={() => setImageLoaded(true)}
+                onError={() => {
+                  console.error('Failed to load image:', product.images[0]);
+                  setImageError(true);
+                }}
+                loading="lazy"
+                crossOrigin="anonymous"
+              />
+            </>
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-gray-100">
+              <div className="text-center p-4">
+                <Package size={48} className="text-gray-400 mx-auto mb-2" />
+                <p className="text-xs text-gray-500">Image not available</p>
+              </div>
+            </div>
+          )}
           
           {/* Overlay */}
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />

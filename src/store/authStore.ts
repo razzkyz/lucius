@@ -23,7 +23,15 @@ export const useAuthStore = create<AuthStore>()(
       
       setSession: (session) => set({ session }),
       
-      logout: () => set({ user: null, session: null }),
+      logout: () => {
+        // Clear persist storage
+        const storage = localStorage.getItem('auth-storage');
+        if (storage) {
+          localStorage.removeItem('auth-storage');
+        }
+        sessionStorage.clear();
+        return set({ user: null, session: null });
+      },
       
       isAuthenticated: () => !!get().user,
       

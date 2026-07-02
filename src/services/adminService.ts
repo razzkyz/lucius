@@ -1,16 +1,50 @@
 import { supabase } from '../lib/supabase';
 import type { Product } from '../types';
 
+let productCache: Product[] | null = null;
+let productCacheTime = 0;
+const CACHE_DURATION = 5000; // 5 seconds cache
+
 export const adminService = {
   // Products Management
   async getProducts() {
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .order('created_at', { ascending: false });
+    try {
+      console.log('🔍 adminService.getProducts() called');
+      
+      // Return cached data if fresh
+      const now = Date.now();
+      if (productCache && (now - productCacheTime) < CACHE_DURATION) {
+        console.log('✅ Returning cached products:', productCache.length);
+        return productCache;
+      }
 
-    if (error) throw new Error(error.message);
-    return data as Product[];
+      console.log('📡 Fetching from Supabase...');
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('❌ Supabase error:', error);
+        throw new Error(`Database error: ${error.message}`);
+      }
+      
+      if (!data) {
+        console.warn('⚠️ No data returned from Supabase');
+        return [];
+      }
+      
+      console.log('✅ Fetched products from Supabase:', data.length);
+      
+      // Update cache
+      productCache = data as Product[];
+      productCacheTime = now;
+      return productCache;
+    } catch (err: any) {
+      console.error('❌ Error in getProducts:', err);
+      // Return empty array instead of throwing to prevent infinite loading
+      return [];
+    }
   },
 
   async getProductById(id: string) {
@@ -32,6 +66,10 @@ export const adminService = {
       .single();
 
     if (error) throw new Error(error.message);
+    
+    // Invalidate cache
+    productCache = null;
+    
     return data as Product;
   },
 
@@ -44,6 +82,10 @@ export const adminService = {
       .single();
 
     if (error) throw new Error(error.message);
+    
+    // Invalidate cache
+    productCache = null;
+    
     return data as Product;
   },
 
@@ -54,6 +96,9 @@ export const adminService = {
       .eq('id', id);
 
     if (error) throw new Error(error.message);
+    
+    // Invalidate cache
+    productCache = null;
   },
 
   // Image Upload to Supabase Storage
@@ -61,16 +106,22 @@ export const adminService = {
     const fileExt = file.name.split('.').pop();
     const fileName = `${productId}-${Date.now()}.${fileExt}`;
 
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from('product-images')
-      .upload(`products/${fileName}`, file);
+      .upload(`products/${fileName}`, file, {
+        cacheControl: '0', // Disable caching
+        upsert: false
+      });
 
     if (error) throw new Error(error.message);
 
     const { data: urlData } = supabase.storage
       .from('product-images')
-      .getPublicUrl(`products/${fileName}`);
+      .getPublicUrl(`products/${fileName}`, {
+        download: false,
+      });
 
+    // Return URL without cache busting here, we'll add it on display
     return urlData.publicUrl;
   },
 

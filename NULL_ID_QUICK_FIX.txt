@@ -1,0 +1,54 @@
+# 🔴 NULL ID Error - Quick Fix
+
+## The Problem
+```
+❌ (SELECT id FROM auth.users WHERE email = 'admin@gmail.com')  
+   Returns: NULL (user tidak ada atau query salah)
+```
+
+## The Solution
+
+### FAST FIX (30 detik)
+
+**1. Run this first:**
+```sql
+SELECT id, email FROM auth.users;
+```
+
+**2. Copy IDs from result**
+```
+Example:
+ID-1: a1b2c3d4-e5f6-g7h8-i9j0-k1l2m3n4o5p6
+ID-2: b2c3d4e5-f6g7-h8i9-j0k1-l2m3n4o5p6q7
+```
+
+**3. Run INSERT (replace IDs):**
+```sql
+INSERT INTO profiles (id, email, full_name, role)
+VALUES 
+  ('a1b2c3d4-e5f6-g7h8-i9j0-k1l2m3n4o5p6', 'admin@gmail.com', 'Admin User', 'admin'),
+  ('b2c3d4e5-f6g7-h8i9-j0k1-l2m3n4o5p6q7', 'user@gmail.com', 'Test User', 'user')
+ON CONFLICT (id) DO UPDATE SET full_name = EXCLUDED.full_name;
+```
+
+**4. Verify:**
+```sql
+SELECT * FROM profiles WHERE email LIKE '%gmail.com%';
+```
+
+---
+
+## ✅ Expected Output
+
+```
+id                                   | email           | full_name   | role
+─────────────────────────────────────┼─────────────────┼─────────────┼──────
+a1b2c3d4-e5f6-g7h8-i9j0-k1l2m3n4o5p6 | admin@gmail.com | Admin User  | admin
+b2c3d4e5-f6g7-h8i9-j0k1-l2m3n4o5p6q7 | user@gmail.com  | Test User   | user
+```
+
+---
+
+## ⏱️ Time: 30 seconds
+
+Done! Now test login 🚀

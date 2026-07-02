@@ -1,7 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, ShoppingBag, User, Search } from 'lucide-react';
+import { Menu, X, ShoppingBag, User, Search, Settings } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useAuthStore } from '../store/authStore';
 import { useCartStore } from '../store/cartStore';
 
 const navLinks = [
@@ -13,7 +14,9 @@ const navLinks = [
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
-  const { user } = useAuth();
+  const { user: contextUser } = useAuth();
+  const { user: storeUser, isAuthenticated } = useAuthStore();
+  const user = contextUser || storeUser;
   const getTotalItems = useCartStore((state) => state.getTotalItems);
 
   // Desktop Navigation
@@ -78,7 +81,18 @@ export default function Navbar() {
               )}
             </Link>
 
-            {user ? (
+            {/* Admin Settings - Only visible for admin users */}
+            {isAuthenticated() && user?.role === 'admin' && (
+              <Link
+                to="/admin"
+                title="Admin Dashboard"
+                className="text-black hover:text-red-500 transition-colors"
+              >
+                <Settings size={20} />
+              </Link>
+            )}
+
+            {isAuthenticated() && user ? (
               <Link
                 to="/dashboard"
                 className="text-black hover:text-gray-700 transition-colors"

@@ -1,0 +1,88 @@
+# 🚀 QUICK FIX: 3 Menit Setup
+
+## ⚡ TL;DR
+
+```
+❌ Error: "Database error saving new user"
+✅ Solusi: Setup manual di Supabase Dashboard
+⏱️  Waktu: 3 menit
+```
+
+---
+
+## 🔥 LANGSUNG EKSEKUSI
+
+### 1️⃣ SQL #1: Disable Trigger (30 detik)
+
+**Buka:** https://app.supabase.com/ → Project: ltklzqsobobyqvvaqsqf → SQL Editor
+
+**Run:**
+```sql
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+```
+
+---
+
+### 2️⃣ CREATE USERS (1 menit)
+
+**Buka:** Auth → Users → Add User
+
+**User 1:**
+- Email: `admin@gmail.com`
+- Password: `pin832295`
+- ✅ Auto confirm
+
+**User 2:**
+- Email: `user@gmail.com`
+- Password: `pin832295`
+- ✅ Auto confirm
+
+---
+
+### 3️⃣ SQL #2: Insert Profiles (1 menit)
+
+**SQL Editor → New Query → Run:**
+
+```sql
+INSERT INTO profiles (id, email, full_name, role)
+VALUES 
+  ((SELECT id FROM auth.users WHERE email = 'admin@gmail.com'), 'admin@gmail.com', 'Admin User', 'admin'),
+  ((SELECT id FROM auth.users WHERE email = 'user@gmail.com'), 'user@gmail.com', 'Test User', 'user')
+ON CONFLICT (id) DO UPDATE 
+SET role = EXCLUDED.role;
+```
+
+---
+
+## ✅ VERIFY
+
+**SQL Query:**
+```sql
+SELECT email, role FROM profiles WHERE email LIKE '%gmail.com';
+```
+
+**Result harus:**
+```
+admin@gmail.com  | admin
+user@gmail.com   | user
+```
+
+---
+
+## 🎯 TEST
+
+1. Aplikasi → Login
+2. Email: `admin@gmail.com` | Password: `pin832295`
+3. ✅ Should work!
+
+---
+
+## 📝 Notes
+
+- Trigger disabled = user baru manual create profiles
+- Untuk user baru di masa depan: recreate trigger dari `FIX_DATABASE_ERROR.md`
+- Kedua user sudah siap login dan explore aplikasi
+
+---
+
+**DONE! Enjoy!** 🎉

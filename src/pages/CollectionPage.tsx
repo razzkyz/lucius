@@ -1,61 +1,80 @@
-import { useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import ProductCard from '../components/ProductCard';
-import type { Product } from '../types';
 import { adminService } from '../services/adminService';
 import { Loader2, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function CollectionPage() {
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [sortBy, setSortBy] = useState('newest');
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = React.useState('all');
+  const [sortBy, setSortBy] = React.useState('newest');
 
   const categories = ['all', 'Tshirt', 'Dress', 'Jacket', 'Accessory'];
 
-  useEffect(() => {
-    loadProducts();
-  }, []);
-
-  const loadProducts = async () => {
-    try {
-      setLoading(true);
-      const data = await adminService.getProducts();
-      setProducts(data);
-    } catch (error) {
-      toast.error('Failed to load products');
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const filteredProducts = products.filter((product) =>
-    selectedCategory === 'all' ? true : product.category === selectedCategory
-  );
-
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    if (sortBy === 'newest') {
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    } else if (sortBy === 'price-low') {
-      return a.price - b.price;
-    } else if (sortBy === 'price-high') {
-      return b.price - a.price;
-    }
-    return 0;
+  // TanStack Query dengan konfigurasi yang lebih stabil
+  const { data: products = [], isLoading: loading, error, isError, isFetching } = useQuery({
+    queryKey: ['products'],
+    queryFn: async () => {
+      console.log('🔄 Fetching products from Supabase...');
+      try {
+        const result = await adminService.getProducts();
+        console.log('✅ Products fetched successfully:', result?.length || 0, 'products');
+        console.log('📦 Products data:', result);
+        return result || [];
+      } catch (err) {
+        console.error('❌ Error fetching products:', err);
+        throw err;
+      }
+    },
+    staleTime: 1000 * 60 * 5, // 5 menit - data dianggap fresh
+    gcTime: 1000 * 60 * 10, // 10 menit - keep in cache
+    refetchOnWindowFocus: false, // Jangan refetch saat window focus
+    refetchOnMount: false, // Jangan refetch saat component mount jika ada cache
+    refetchOnReconnect: false, // Jangan refetch saat reconnect
+    retry: 1, // Hanya retry 1x jika gagal
   });
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05,
-        delayChildren: 0.1,
-      },
-    },
-  };
+  // Log state changes untuk debugging
+  React.useEffect(() => {
+    console.log('📊 Query State:', {
+      loading,
+      isFetching,
+      isError,
+      productsCount: products?.length || 0,
+      error: error?.message || null
+    });
+  }, [loading, isFetching, isError, products, error]);
+
+  React.useEffect(() => {
+    if (isError && error) {
+      console.error('❌ Error loading products:', error);
+      toast.error(`Failed to load products: ${error.message}`);
+    }
+  }, [isError, error]);
+
+  // Memoize filtered products
+  const filteredProducts = useMemo(() => 
+    products.filter((product) =>
+      selectedCategory === 'all' ? true : product.category === selectedCategory
+    ),
+    [products, selectedCategory]
+  );
+
+  // Memoize sorted products
+  const sortedProducts = useMemo(() => {
+    const sorted = [...filteredProducts].sort((a, b) => {
+      if (sortBy === 'newest') {
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      } else if (sortBy === 'price-low') {
+        return a.price - b.price;
+      } else if (sortBy === 'price-high') {
+        return b.price - a.price;
+      }
+      return 0;
+    });
+    return sorted;
+  }, [filteredProducts, sortBy]);
 
   return (
     <div className="min-h-screen bg-white pt-20">
@@ -66,7 +85,19 @@ export default function CollectionPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
-        <div className="max-w-7xl mx-auto text-center space-y-4">
+        <div className="max-w-7xl mx-auto text-center space-y-8">
+          {/* NEW COLLECTION Badge */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="flex items-center justify-center"
+          >
+            <div className="inline-block px-6 py-3 bg-black text-white rounded-full text-sm tracking-widest font-bold">
+              ✨ NEW COLLECTION ✨
+            </div>
+          </motion.div>
+
           <div className="flex items-center justify-center gap-2 text-accent">
             <Sparkles size={20} />
             <p className="text-sm tracking-widest font-semibold">EXPLORE OUR LUXURY COLLECTION</p>
@@ -78,6 +109,20 @@ export default function CollectionPage() {
           <p className="text-gray-600 tracking-wider text-lg">
             CURATED PIECES FOR THE MODERN LUXURY ENTHUSIAST
           </p>
+
+          {/* Animated Button */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex justify-center pt-4"
+          >
+            <button className="group relative px-8 py-4 bg-black text-white text-sm font-bold tracking-widest overflow-hidden rounded-sm hover:scale-105 active:scale-95 transition-transform">
+              <span className="relative z-10 flex items-center gap-2">
+                EXPLORE NOW →
+              </span>
+            </button>
+          </motion.div>
         </div>
       </motion.div>
 
@@ -91,76 +136,69 @@ export default function CollectionPage() {
         <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
           {/* Category Tabs */}
           <div className="flex flex-wrap gap-2">
-            {categories.map((category, index) => (
-              <motion.button
+            {categories.map((category) => (
+              <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-6 py-2 text-sm tracking-wider transition-all duration-300 font-semibold ${
+                className={`px-6 py-2 text-sm tracking-wider transition-all duration-300 font-semibold hover:scale-105 active:scale-95 ${
                   selectedCategory === category
                     ? 'bg-black text-white shadow-lg'
                     : 'border border-gray-300 text-gray-600 hover:border-black hover:text-black hover:bg-gray-50'
                 }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: index * 0.05 }}
               >
                 {category.toUpperCase()}
-              </motion.button>
+              </button>
             ))}
           </div>
 
           {/* Sort Dropdown */}
-          <motion.select
+          <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="bg-white border border-gray-300 px-4 py-2 text-sm text-black focus:outline-none focus:border-gray-500 transition-colors font-semibold"
-            whileHover={{ borderColor: '#000' }}
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 }}
+            className="bg-white border border-gray-300 px-4 py-2 text-sm text-black focus:outline-none focus:border-gray-500 hover:border-black transition-colors font-semibold"
           >
             <option value="newest">NEWEST</option>
             <option value="price-low">PRICE: LOW TO HIGH</option>
             <option value="price-high">PRICE: HIGH TO LOW</option>
-          </motion.select>
+          </select>
         </div>
       </motion.div>
 
       {/* Product Grid */}
       <div className="max-w-7xl mx-auto px-6 pb-24">
         {loading ? (
-          <div className="flex items-center justify-center py-24">
+          <div className="flex flex-col items-center justify-center py-24 space-y-4">
             <Loader2 className="w-8 h-8 animate-spin text-black" />
+            <p className="text-gray-600 text-sm">Loading products...</p>
+          </div>
+        ) : isError ? (
+          <div className="flex flex-col items-center justify-center py-24 space-y-4">
+            <div className="text-red-500 text-center">
+              <p className="text-lg font-semibold mb-2">Failed to Load Products</p>
+              <p className="text-sm text-gray-600">{error?.message || 'Unknown error'}</p>
+              <button 
+                onClick={() => window.location.reload()} 
+                className="mt-4 px-6 py-2 bg-black text-white hover:bg-gray-800 transition-colors"
+              >
+                Reload Page
+              </button>
+            </div>
           </div>
         ) : sortedProducts.length > 0 ? (
-          <motion.div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {sortedProducts.map((product) => (
-              <motion.div
-                key={product.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4 }}
-              >
-                <ProductCard product={product} />
-              </motion.div>
+              <ProductCard key={product.id} product={product} />
             ))}
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            className="text-center py-24"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-          >
+          <div className="text-center py-24">
             <p className="text-gray-600 text-lg tracking-wider">NO PRODUCTS FOUND</p>
-            <p className="text-gray-500 text-sm mt-2">Try adjusting your filters</p>
-          </motion.div>
+            <p className="text-gray-500 text-sm mt-2">
+              {products.length === 0 
+                ? 'No products in database. Add products in Admin Dashboard.' 
+                : 'Try adjusting your filters'}
+            </p>
+          </div>
         )}
       </div>
     </div>

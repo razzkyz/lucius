@@ -18,7 +18,7 @@ function Layout() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1">
+      <main className="flex-1 py-12 px-4 sm:px-6 lg:px-8">
         <Outlet />
       </main>
       <Footer />

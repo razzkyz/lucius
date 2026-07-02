@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,42 +9,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function LandingPage() {
   const heroRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  const subtitleRef = useRef<HTMLParagraphElement>(null);
-  const ctaRef = useRef<HTMLDivElement>(null);
   const productsRef = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Hero animations
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-      tl.from(titleRef.current, {
-        opacity: 0,
-        y: 100,
-        duration: 1.2,
-        stagger: 0.2,
-      })
-        .from(
-          subtitleRef.current,
-          {
-            opacity: 0,
-            y: 50,
-            duration: 1,
-          },
-          '-=0.5'
-        )
-        .from(
-          ctaRef.current,
-          {
-            opacity: 0,
-            y: 30,
-            duration: 0.8,
-          },
-          '-=0.3'
-        );
-
       // Product cards scroll animation
       gsap.utils.toArray('.product-card').forEach((card: any, index) => {
         gsap.from(card, {
@@ -58,18 +28,6 @@ export default function LandingPage() {
             toggleActions: 'play none none none',
           },
         });
-      });
-
-      // Brand section animation
-      gsap.from(brandRef.current, {
-        opacity: 0,
-        x: -50,
-        duration: 1,
-        scrollTrigger: {
-          trigger: brandRef.current,
-          start: 'top center',
-          toggleActions: 'play none none none',
-        },
       });
     }, heroRef);
 
@@ -92,7 +50,7 @@ export default function LandingPage() {
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.5, ease: 'easeOut' },
+      transition: { duration: 0.5, easing: 'easeOut' },
     },
   };
 
@@ -101,7 +59,7 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section
         ref={heroRef}
-        className="relative h-screen flex items-center justify-center overflow-hidden"
+        className="relative h-screen flex items-center justify-center overflow-hidden -mx-4 sm:-mx-6 lg:-mx-8 -mt-12 -mb-12"
       >
         {/* Background Image */}
         <div className="absolute inset-0 bg-fixed">
@@ -114,52 +72,24 @@ export default function LandingPage() {
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 text-center px-6 max-w-5xl mx-auto space-y-8">
+        <div className="relative z-10 w-full h-full flex items-center justify-center">
+          {/* Background Text Overlay - Center */}
           <motion.div
-            ref={titleRef}
-            initial={{ opacity: 0, y: 50 }}
+            className="text-center"
+            initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="space-y-4"
+            transition={{ duration: 1, delay: 0.3 }}
           >
-            <div className="flex items-center justify-center gap-2 text-accent">
-              <Sparkles size={16} />
-              <p className="text-sm tracking-widest font-semibold">LUXURY FASHION BRAND</p>
-              <Sparkles size={16} />
-            </div>
-            <h1 className="text-6xl md:text-7xl font-bold tracking-widest cinematic-text luxury-gradient">
-              LUCIUS STUDIOS
-            </h1>
-            <p
-              ref={subtitleRef}
-              className="text-lg md:text-xl text-muted tracking-wider"
-            >
-              Experience the pinnacle of contemporary desert-inspired luxury fashion
-            </p>
-          </motion.div>
-
-          <motion.div
-            ref={ctaRef}
-            className="flex flex-col sm:flex-row gap-4 justify-center items-center"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.6 }}
-          >
+            <p className="text-sm md:text-base tracking-widest font-bold text-white/80 mb-4">OUT NOW</p>
+            <h2 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-widest text-white mb-8 leading-tight drop-shadow-lg" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.8)' }}>
+              NEW<br />COLLECTION
+            </h2>
             <Link
               to="/collection"
-              className="group bg-accent text-background px-8 py-4 text-sm font-semibold tracking-wider hover:bg-accent/90 transition-all duration-300 flex items-center justify-center gap-3"
+              className="inline-flex items-center justify-center gap-3 bg-accent hover:bg-accent/90 text-background px-8 py-4 text-sm font-bold tracking-wider transition-all duration-300 transform hover:scale-105 rounded-full"
             >
-              EXPLORE COLLECTION
-              <ArrowRight
-                size={18}
-                className="group-hover:translate-x-1 transition-transform"
-              />
-            </Link>
-            <Link
-              to="/about"
-              className="border border-accent/50 text-text px-8 py-4 text-sm font-semibold tracking-wider hover:border-accent hover:bg-accent/5 transition-all duration-300"
-            >
-              OUR STORY
+              SHOP NOW
+              <ArrowRight size={18} />
             </Link>
           </motion.div>
         </div>
@@ -181,8 +111,8 @@ export default function LandingPage() {
       </section>
 
       {/* Featured Collection Preview */}
-      <section ref={productsRef} className="py-24 px-6">
-        <div className="max-w-7xl mx-auto">
+      <section ref={productsRef} className="py-24 bg-white -mx-4 sm:-mx-6 lg:-mx-8">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
           <motion.div
             className="text-center mb-16"
             variants={containerVariants}
@@ -262,20 +192,27 @@ export default function LandingPage() {
       </section>
 
       {/* Brand Story Section */}
-      <section className="py-24 px-6 bg-gradient-to-br from-gray-100 via-white to-gray-50">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+      <section className="py-24 bg-gradient-to-br from-gray-100 via-white to-gray-50 -mx-4 sm:-mx-6 lg:-mx-8">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
           <motion.div
-            className="aspect-square bg-gradient-to-br from-gray-200 to-gray-300 overflow-hidden"
+            className="aspect-square bg-gradient-to-br from-gray-200 to-gray-300 overflow-hidden rounded-lg"
             ref={brandRef}
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
+            viewport={{ once: true, margin: '-100px' }}
+            style={{ willChange: 'transform, opacity' }}
           >
             <img
               src="/img/background.png"
-              alt="Brand"
-              className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+              alt="Brand - The Art of Desert Luxury"
+              className={`w-full h-full object-cover transition-transform duration-500 ${imageLoaded ? 'hover:scale-105' : 'scale-100'}`}
+              loading="lazy"
+              onLoad={() => setImageLoaded(true)}
+              onError={(e) => {
+                console.error('Image failed to load:', e);
+                setImageLoaded(true);
+              }}
             />
           </motion.div>
           <motion.div

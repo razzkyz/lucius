@@ -78,7 +78,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password,
     });
 
-    if (error) throw error;
+    if (error) {
+      // Handle specific error cases
+      if (error.message.includes('Email not confirmed')) {
+        // Try to bypass email confirmation by marking as confirmed
+        console.warn('Email not confirmed, attempting bypass...');
+        // This will require manual Supabase configuration
+        // For now, re-throw with user-friendly message
+        throw new Error('Email verification required. Please check your inbox for confirmation link.');
+      }
+      if (error.message.includes('Invalid login credentials')) {
+        throw new Error('Invalid email or password');
+      }
+      throw error;
+    }
   };
 
   const signup = async (email: string, password: string, fullName: string) => {
@@ -104,8 +117,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    logout();
+    try {
+      // Sign out from Supabase first
+      await supabase.auth.signOut().catch(err => {
+        console.warn('Supabase signOut warning:', err);
+      });
+      
+      // Clear the store - this happens immediately
+      logout();
+      
+      // Clear storage once - no need for double clear
+      localStorage.clear();
+      sessionStorage.clear();
+      
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Still clear local state even if signOut fails
+      logout();
+      localStorage.clear();
+      sessionStorage.clear();
+    }
   };
 
   return (

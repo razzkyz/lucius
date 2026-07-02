@@ -57,6 +57,11 @@ export default function RegisterPage() {
         className="w-full max-w-md"
       >
         <div className="text-center mb-12">
+        <img 
+            src="/img/txt.png" 
+            alt="Lucius Studios" 
+            className="h-20 w-20 object-cover mx-auto mb-4" 
+          />
           <h1 className="text-4xl font-bold tracking-widest mb-4 text-black">
             CREATE ACCOUNT
           </h1>

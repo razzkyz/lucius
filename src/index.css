@@ -32,3 +32,68 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+
+/* Sonner Toast Styling - White Theme */
+.sonner-toast {
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 2px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+.sonner-toast[data-type="success"] {
+  border-left: 4px solid #10b981;
+  background: white;
+}
+
+.sonner-toast[data-type="success"] .sonner-title {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.sonner-toast[data-type="error"] {
+  border-left: 4px solid #ef4444;
+  background: white;
+}
+
+.sonner-toast[data-type="error"] .sonner-title {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.sonner-toast[data-type="warning"] {
+  border-left: 4px solid #f59e0b;
+  background: white;
+}
+
+.sonner-toast[data-type="warning"] .sonner-title {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.sonner-toast[data-type="info"] {
+  border-left: 4px solid #3b82f6;
+  background: white;
+}
+
+.sonner-toast[data-type="info"] .sonner-title {
+  color: #3b82f6;
+  font-weight: 600;
+}
+
+.sonner-toast .sonner-description {
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.sonner-toast button {
+  color: #1f2937;
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.025em;
+}
+
+.sonner-toast button:hover {
+  background-color: #f3f4f6;
+}

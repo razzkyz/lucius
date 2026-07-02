@@ -9,7 +9,7 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Auto hide after 3 seconds or when images load
+    // Auto hide after 3 seconds
     const timer = setTimeout(() => {
       animateOut();
     }, 3000);
@@ -36,13 +36,14 @@ export default function LoadingScreen({ onComplete }: LoadingScreenProps) {
 
   return (
     <div className="loading-screen fixed inset-0 z-[100] bg-white flex items-center justify-center">
-      <div className="w-24 h-24 md:w-32 md:h-32">
-        <img
-          src="/img/loading.gif"
-          alt="Loading"
-          className="w-full h-full object-contain"
-        />
-      </div>
+      {/* Pure GIF Only */}
+      <img
+        src="/img/loading.gif"
+        alt="Loading"
+        className="w-32 h-32 sm:w-36 sm:h-36 md:w-40 md:h-40 object-contain"
+        loading="eager"
+        fetchPriority="high"
+      />
     </div>
   );
 }

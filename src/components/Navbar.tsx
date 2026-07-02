@@ -120,7 +120,9 @@ export default function Navbar() {
             <img 
               src="/img/loading.gif" 
               alt="Lucius Studios" 
-              className="h-12 w-12 sm:h-16 sm:w-16 object-cover" 
+              className="h-16 w-16 sm:h-20 sm:w-20 object-cover" 
+              loading="eager"
+              fetchPriority="high"
             />
           </Link>
 

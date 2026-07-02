@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -59,10 +59,10 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section
         ref={heroRef}
-        className="relative h-screen flex items-center justify-center overflow-hidden -mx-4 sm:-mx-6 lg:-mx-8 -mt-12 -mb-12"
+        className="relative h-screen flex items-center justify-center overflow-hidden"
       >
-        {/* Background Image */}
-        <div className="absolute inset-0 bg-fixed">
+        {/* Background Image - Full Width */}
+        <div className="absolute inset-0">
           <img
             src="/img/background.png"
             alt="Background"
@@ -72,37 +72,41 @@ export default function LandingPage() {
         </div>
 
         {/* Hero Content */}
-        <div className="relative z-10 w-full h-full flex items-center justify-center">
-          {/* Background Text Overlay - Center */}
+        <div className="relative z-10 w-full h-full flex items-center justify-center px-4 sm:px-6">
           <motion.div
-            className="text-center"
+            className="text-center max-w-4xl"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.3 }}
           >
-            <p className="text-sm md:text-base tracking-widest font-bold text-white/80 mb-4">OUT NOW</p>
-            <h2 className="text-4xl md:text-6xl lg:text-7xl font-black tracking-widest text-white mb-8 leading-tight drop-shadow-lg" style={{ textShadow: '0 4px 20px rgba(0,0,0,0.8)' }}>
+            <p className="text-xs sm:text-sm md:text-base tracking-widest font-bold text-white/80 mb-3 sm:mb-4">
+              OUT NOW
+            </p>
+            <h2 
+              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-widest text-white mb-6 sm:mb-8 leading-tight drop-shadow-lg" 
+              style={{ textShadow: '0 4px 20px rgba(0,0,0,0.8)' }}
+            >
               NEW<br />COLLECTION
             </h2>
             <Link
               to="/collection"
-              className="inline-flex items-center justify-center gap-3 bg-accent hover:bg-accent/90 text-background px-8 py-4 text-sm font-bold tracking-wider transition-all duration-300 transform hover:scale-105 rounded-full"
+              className="inline-flex items-center justify-center gap-2 sm:gap-3 bg-accent hover:bg-accent/90 text-background px-6 sm:px-8 py-3 sm:py-4 text-xs sm:text-sm font-bold tracking-wider transition-all duration-300 transform hover:scale-105 rounded-full"
             >
               SHOP NOW
-              <ArrowRight size={18} />
+              <ArrowRight size={16} className="sm:w-5 sm:h-5" />
             </Link>
           </motion.div>
         </div>
 
-        {/* Scroll Indicator */}
+        {/* Scroll Indicator - Hidden on mobile */}
         <motion.div
-          className="absolute bottom-10 left-1/2 -translate-x-1/2"
+          className="hidden sm:block absolute bottom-10 left-1/2 -translate-x-1/2"
           animate={{ y: [0, 10, 0] }}
           transition={{ duration: 2, repeat: Infinity }}
         >
-          <div className="w-6 h-10 border-2 border-black rounded-full flex items-start justify-center p-2">
+          <div className="w-6 h-10 border-2 border-white rounded-full flex items-start justify-center p-2">
             <motion.div
-              className="w-1 h-2 bg-black rounded-full"
+              className="w-1 h-2 bg-white rounded-full"
               animate={{ opacity: [0.5, 1, 0.5] }}
               transition={{ duration: 1.5, repeat: Infinity }}
             />
@@ -111,23 +115,23 @@ export default function LandingPage() {
       </section>
 
       {/* Featured Collection Preview */}
-      <section ref={productsRef} className="py-24 bg-white -mx-4 sm:-mx-6 lg:-mx-8">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+      <section ref={productsRef} className="py-12 sm:py-16 md:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            className="text-center mb-16"
+            className="text-center mb-8 sm:mb-12 md:mb-16"
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
           >
             <motion.h2
-              className="text-4xl md:text-6xl font-bold tracking-widest mb-4 text-black"
+              className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-widest mb-3 sm:mb-4 text-black"
               variants={itemVariants}
             >
               NEW ARRIVALS
             </motion.h2>
             <motion.p
-              className="text-gray-600 tracking-wider"
+              className="text-gray-600 tracking-wider text-sm sm:text-base"
               variants={itemVariants}
             >
               DISCOVER THE LATEST COLLECTION
@@ -135,7 +139,7 @@ export default function LandingPage() {
           </motion.div>
 
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8"
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
@@ -148,19 +152,27 @@ export default function LandingPage() {
                 variants={itemVariants}
                 whileHover={{ scale: 1.02 }}
               >
+                {/* Product Image */}
+                <img
+                  src="/img/background.png"
+                  alt={`Product ${item}`}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <motion.div
-                  className="absolute bottom-6 left-6 right-6 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  className="absolute bottom-4 sm:bottom-6 left-4 sm:left-6 right-4 sm:right-6 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                   initial={{ y: 20 }}
                   whileHover={{ y: 0 }}
                 >
-                  <h3 className="text-white font-semibold tracking-wide mb-2 text-lg">
+                  <h3 className="text-white font-semibold tracking-wide mb-2 text-base sm:text-lg">
                     DESERT ELEGANCE {item}
                   </h3>
-                  <p className="text-gray-100 font-bold tracking-wider mb-3">$299.00</p>
+                  <p className="text-gray-100 font-bold tracking-wider mb-3 text-sm sm:text-base">
+                    $299.00
+                  </p>
                   <motion.button
-                    className="bg-accent text-background px-4 py-2 text-xs font-semibold tracking-wider"
+                    className="bg-accent text-background px-3 sm:px-4 py-2 text-xs font-semibold tracking-wider"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -172,14 +184,14 @@ export default function LandingPage() {
           </motion.div>
 
           <motion.div
-            className="text-center mt-12"
+            className="text-center mt-8 sm:mt-12"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
           >
             <Link
               to="/collection"
-              className="inline-flex items-center gap-3 text-gray-800 hover:text-black transition-colors tracking-wider font-semibold group"
+              className="inline-flex items-center gap-2 sm:gap-3 text-gray-800 hover:text-black transition-colors tracking-wider font-semibold group text-sm sm:text-base"
             >
               VIEW ALL COLLECTION
               <ArrowRight
@@ -192,10 +204,10 @@ export default function LandingPage() {
       </section>
 
       {/* Brand Story Section */}
-      <section className="py-24 bg-gradient-to-br from-gray-100 via-white to-gray-50 -mx-4 sm:-mx-6 lg:-mx-8">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+      <section className="py-12 sm:py-16 md:py-24 bg-gradient-to-br from-gray-100 via-white to-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
           <motion.div
-            className="aspect-square bg-gradient-to-br from-gray-200 to-gray-300 overflow-hidden rounded-lg"
+            className="aspect-square bg-gradient-to-br from-gray-200 to-gray-300 overflow-hidden rounded-lg order-2 lg:order-1"
             ref={brandRef}
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -215,50 +227,57 @@ export default function LandingPage() {
               }}
             />
           </motion.div>
+          
           <motion.div
             initial={{ opacity: 0, x: 50 }}
             whileInView={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="space-y-6"
+            className="space-y-4 sm:space-y-6 order-1 lg:order-2 text-center lg:text-left"
           >
-            <h2 className="text-4xl md:text-5xl font-bold tracking-widest mb-6 text-black">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-widest mb-4 sm:mb-6 text-black">
               THE ART OF
               <br />
               <span className="text-gray-700">DESERT LUXURY</span>
             </h2>
-            <p className="text-gray-600 leading-relaxed text-lg">
+            <p className="text-gray-600 leading-relaxed text-sm sm:text-base md:text-lg">
               Inspired by the timeless elegance of Middle Eastern aesthetics, Lucius Studios
               represents the pinnacle of modern luxury fashion. Each piece is meticulously crafted
               to embody sophistication, quality, and the spirit of cinematic elegance.
             </p>
-            <div className="space-y-3 pt-4">
+            <div className="space-y-2 sm:space-y-3 pt-2 sm:pt-4 flex flex-col items-center lg:items-start">
               <div className="flex items-center gap-3">
-                <Sparkles className="text-accent" size={20} />
-                <span className="text-black font-semibold tracking-wider">Premium Quality</span>
+                <div className="w-2 h-2 bg-accent rounded-full flex-shrink-0"></div>
+                <span className="text-black font-semibold tracking-wider text-sm sm:text-base">
+                  Premium Quality
+                </span>
               </div>
               <div className="flex items-center gap-3">
-                <Sparkles className="text-accent" size={20} />
-                <span className="text-black font-semibold tracking-wider">Sustainable Practices</span>
+                <div className="w-2 h-2 bg-accent rounded-full flex-shrink-0"></div>
+                <span className="text-black font-semibold tracking-wider text-sm sm:text-base">
+                  Sustainable Practices
+                </span>
               </div>
               <div className="flex items-center gap-3">
-                <Sparkles className="text-accent" size={20} />
-                <span className="text-black font-semibold tracking-wider">Timeless Design</span>
+                <div className="w-2 h-2 bg-accent rounded-full flex-shrink-0"></div>
+                <span className="text-black font-semibold tracking-wider text-sm sm:text-base">
+                  Timeless Design
+                </span>
               </div>
             </div>
             <motion.div
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="pt-4"
+              className="pt-2 sm:pt-4 flex justify-center lg:justify-start"
             >
               <Link
                 to="/about"
-                className="inline-flex items-center gap-3 bg-black text-white px-8 py-4 text-sm font-semibold tracking-wider hover:bg-gray-800 transition-all duration-300 group"
+                className="inline-flex items-center gap-2 sm:gap-3 bg-black text-white px-6 sm:px-8 py-3 sm:py-4 text-xs sm:text-sm font-semibold tracking-wider hover:bg-gray-800 transition-all duration-300 group"
               >
                 LEARN MORE
                 <ArrowRight
-                  size={18}
-                  className="group-hover:translate-x-1 transition-transform"
+                  size={16}
+                  className="sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform"
                 />
               </Link>
             </motion.div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingCart, Heart, Share2, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ShoppingCart, Heart, Share2, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCartStore } from '../store/cartStore';
 import type { Product } from '../types';
 
@@ -80,15 +80,9 @@ export default function ProductDetailPage() {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="inline-block"
           >
-            <motion.div
-              className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full text-sm tracking-widest font-bold mb-6"
-              animate={{ y: [0, -3, 0] }}
-              transition={{ repeat: Infinity, duration: 2 }}
-            >
-              <Sparkles size={16} />
+            <div className="inline-flex items-center gap-2 px-6 py-3 bg-black text-white rounded-full text-sm tracking-widest font-bold mb-6">
               PREMIUM COLLECTION
-              <Sparkles size={16} />
-            </motion.div>
+            </div>
           </motion.div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-widest text-black">
             {mockProduct.title}

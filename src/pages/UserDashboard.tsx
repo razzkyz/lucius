@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { User, ShoppingBag, Heart, MapPin, Settings, LogOut, Sparkles, Package } from 'lucide-react';
+import { User, ShoppingBag, Heart, MapPin, Settings, LogOut, Package } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function UserDashboard() {
@@ -92,11 +92,9 @@ export default function UserDashboard() {
         transition={{ duration: 0.6 }}
       >
         <div className="max-w-7xl mx-auto text-center space-y-4">
-          <div className="flex items-center justify-center gap-2 text-black">
-            <Sparkles size={20} />
-            <p className="text-sm tracking-widest font-semibold">MY ACCOUNT</p>
-            <Sparkles size={20} />
-          </div>
+          <p className="text-sm tracking-widest font-semibold text-black">
+            MY ACCOUNT
+          </p>
           <h1 className="text-5xl md:text-7xl font-bold tracking-widest text-black">
             ACCOUNT
           </h1>

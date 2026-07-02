@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
@@ -33,11 +33,9 @@ export default function AboutPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <div className="flex items-center justify-center gap-2 text-accent">
-            <Sparkles size={20} />
-            <p className="text-sm tracking-widest font-semibold">OUR STORY</p>
-            <Sparkles size={20} />
-          </div>
+          <p className="text-sm tracking-widest font-semibold text-accent">
+            OUR STORY
+          </p>
 
           <h1 className="text-6xl md:text-7xl font-bold tracking-widest mb-6 text-black leading-tight">
             ABOUT
